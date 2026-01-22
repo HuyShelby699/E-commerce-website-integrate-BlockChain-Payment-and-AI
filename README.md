@@ -2,7 +2,7 @@
 
 > 🔤 **Ngôn ngữ mặc định: tiếng Việt** cho tài liệu, PR/Issue và bình luận review.
 
-Dự án monorepo bao gồm backend API (Express.js + TypeScript) và 2 frontend apps (Next.js) cho hệ thống bán điện thoại và sản phẩm Apple.
+Dự án monorepo bao gồm backend API (Express.js + TypeScript), 2 frontend apps (Next.js), và blockchain payment integration (Hardhat) cho hệ thống bán điện thoại và sản phẩm Apple.
 
 ## 📋 Mục Lục
 
@@ -11,20 +11,22 @@ Dự án monorepo bao gồm backend API (Express.js + TypeScript) và 2 frontend
 - [Cấu Trúc Dự Án](#cấu-trúc-dự-án)
 - [Hướng Dẫn Cài Đặt](#hướng-dẫn-cài-đặt)
 - [Chạy Ứng Dụng](#chạy-ứng-dụng)
+- [Blockchain Payment](#blockchain-payment)
 - [Biến Môi Trường](#biến-môi-trường)
 - [API Documentation](#api-documentation)
 - [Đóng Góp](#đóng-góp)
 - [Troubleshooting](#troubleshooting)
 
->[object Object] liệu chi tiết**: Xem [PROJECT_OVERVIEW.md](./PROJECT_OVERVIEW.md) để có hướng dẫn đầy đủ về kiến trúc, luồng hoạt động, database schema, và blockchain integration.
+> **📚 Tài liệu chi tiết**: Xem [PROJECT_OVERVIEW.md](./PROJECT_OVERVIEW.md) để có hướng dẫn đầy đủ về kiến trúc, luồng hoạt động, database schema, và blockchain integration.
 
 ## 🎯 Tổng Quan
 
 Dự án này là một hệ thống e-commerce hoàn chỉnh bán sản phẩm Apple (điện thoại, tablet, laptop, đồng hồ, phụ kiện) với:
 
 - **Backend API** (`backend/`): RESTful API với authentication, RBAC, session management, và xử lý thanh toán
-- **Customer Frontend** (`phone-app/`): Trang web khách hàng với Next.js 14 App Router
+- **Customer Frontend** (`phone-app/`): Trang web khách hàng với Next.js 15 App Router
 - **Admin Dashboard** (`admin-dashboard/`): Bảng điều khiển quản trị với Next.js 14, shadcn/ui và React Query
+- **Blockchain Payment** (`blockchain/`): Smart contracts với Hardhat cho thanh toán crypto & NFT receipts
 - **Database**: PostgreSQL với Prisma ORM, hỗ trợ category hierarchy linh hoạt
 
 ## 🛠 Tech Stack
@@ -51,7 +53,9 @@ Dự án này là một hệ thống e-commerce hoàn chỉnh bán sản phẩm 
 - **Icons**: Lucide React
 - **Forms**: React Hook Form + Zod
 - **Theme**: next-themes (dark/light mode)
-- **API Client**: Custom fetch-based client với auto-refresh
+- **State Management**: React Query (@tanstack/react-query 5.x)
+- **API Client**: Axios với auto-refresh
+- **Blockchain**: ethers.js 5.7 cho MetaMask integration
 
 ### Frontend - Admin Dashboard (`admin-dashboard/`)
 
@@ -67,12 +71,22 @@ Dự án này là một hệ thống e-commerce hoàn chỉnh bán sản phẩm 
 - **Notifications**: Sonner
 - **Icons**: Lucide React
 
+### Blockchain (`blockchain/`)
+
+- **Framework**: Hardhat 2.19
+- **Language**: Solidity + TypeScript
+- **Smart Contracts**: NFTReceipt.sol (ERC-721)
+- **Dependencies**: OpenZeppelin Contracts 4.9
+- **Network**: BSC Testnet/Mainnet support
+- **Tools**: ethers.js 6.14, hardhat-ethers
+
 ### DevOps & Tools
 
 - **Containerization**: Docker & Docker Compose
 - **Package Manager**: npm
 - **Version Control**: Git
 - **Development**: Nodemon, ts-node, tsx
+- **Testing**: Hardhat Test (cho smart contracts)
 
 ## 📁 Cấu Trúc Dự Án
 
@@ -147,7 +161,8 @@ d:\Work\newpro/
 │   │   │       ├── products/       # Product management
 │   │   │       ├── orders/         # Order management
 │   │   │       ├── customers/      # Customer management
-│   │   │       └── categories/     # Category management
+│   │   │       ├── categories/     # Category management
+│   │   │       └── promotions/     # Promotion management
 │   │   ├── components/
 │   │   │   ├── layout/             # sidebar, header
 │   │   │   ├── products/           # Product-specific components
@@ -167,12 +182,26 @@ d:\Work\newpro/
 │   ├── tailwind.config.ts
 │   └── DESIGN_SYSTEM.md            # Design system documentation
 │
+├── blockchain/                       # Blockchain Smart Contracts (Hardhat)
+│   ├── contracts/
+│   │   └── NFTReceipt.sol          # ERC-721 NFT receipt contract
+│   ├── scripts/
+│   │   └── deploy.ts               # Deployment script
+│   ├── deployments/                # Deployed contract addresses
+│   ├── config/                     # Network configurations
+│   ├── hardhat.config.ts           # Hardhat configuration
+│   ├── package.json
+│   └── tsconfig.json
+│
 ├── .github/
 │   └── copilot-instructions.md     # GitHub Copilot instructions
 ├── .gitignore
 ├── GIT_TROUBLESHOOTING.md          # Git troubleshooting guide
 ├── BACKEND_SUMMARY.md              # Backend documentation
 ├── ORDER_FLOW_GUIDE.md             # Order flow documentation
+├── BLOCKCHAIN_PAYMENT_FLOW.md      # Blockchain payment guide
+├── NFT_RECEIPT_USER_GUIDE.md       # NFT receipt user guide
+├── NFT_METAMASK_GUIDE.md           # MetaMask integration guide
 └── README.md                        # This file
 ```
 
@@ -254,6 +283,25 @@ npm run dev
 # Dashboard chạy tại http://localhost:3001
 ```
 
+**Blockchain (Optional - cho crypto payment)**:
+
+```bash
+cd blockchain
+
+# Cài dependencies
+npm install
+
+# Compile smart contracts
+npm run compile
+
+# Deploy to local network (cần chạy hardhat node trước)
+npm run node              # Terminal 1
+npm run deploy:local      # Terminal 2
+
+# Deploy to BSC Testnet (cần config PRIVATE_KEY trong .env)
+npm run deploy:testnet
+```
+
 ## 🎬 Chạy Ứng Dụng
 
 ### Development Mode
@@ -281,6 +329,14 @@ npm run dev
 cd admin-dashboard
 npm run dev
 # Dashboard chạy tại http://localhost:3001
+```
+
+**Blockchain Node** (Terminal 4 - Optional):
+
+```bash
+cd blockchain
+npm run node
+# Local Hardhat network chạy tại http://localhost:8545
 ```
 
 ### Sử Dụng Docker Compose (Backend + Database)
@@ -324,6 +380,71 @@ npm run build
 npm start
 ```
 
+## � Blockchain Payment
+
+Dự án hỗ trợ thanh toán crypto qua smart contracts (NFTReceipt) và MetaMask integration.
+
+### Features
+
+- ✅ **Crypto Payment**: Thanh toán bằng BNB/BUSD trên BSC network
+- ✅ **NFT Receipt**: Tự động mint NFT receipt sau khi thanh toán thành công
+- ✅ **MetaMask Integration**: Kết nối ví và xác nhận giao dịch
+- ✅ **Transaction Verification**: Theo dõi trạng thái giao dịch on-chain
+- ✅ **Multi-Network Support**: BSC Testnet và Mainnet
+
+### Setup Blockchain
+
+1. **Install Dependencies**:
+```bash
+cd blockchain
+npm install
+```
+
+2. **Configure Environment** (`.env`):
+```env
+PRIVATE_KEY=your_deployer_private_key
+BSC_TESTNET_RPC=https://data-seed-prebsc-1-s1.binance.org:8545
+BSC_MAINNET_RPC=https://bsc-dataseed.binance.org
+BSCSCAN_API_KEY=your_bscscan_api_key
+```
+
+3. **Compile Contracts**:
+```bash
+npm run compile
+```
+
+4. **Deploy to Network**:
+```bash
+# Local development
+npm run node              # Start local Hardhat network
+npm run deploy:local      # Deploy to local
+
+# BSC Testnet
+npm run deploy:testnet
+
+# BSC Mainnet (production)
+npm run deploy:mainnet
+```
+
+5. **Update Backend với Contract Address**:
+Sau khi deploy, copy contract address từ `blockchain/deployments/` và cập nhật backend config.
+
+### User Flow - Crypto Payment
+
+1. **User chọn thanh toán crypto** → Chọn network (BSC) và token (BNB/BUSD)
+2. **Connect MetaMask** → User kết nối ví MetaMask
+3. **Confirm Transaction** → User xác nhận giao dịch trong MetaMask
+4. **Transaction Processing** → Giao dịch được gửi lên blockchain
+5. **NFT Receipt Minted** → Smart contract tự động mint NFT receipt cho user
+6. **Order Confirmed** → Backend cập nhật order status sau khi verify transaction
+
+### Tài Liệu Blockchain
+
+- [BLOCKCHAIN_PAYMENT_FLOW.md](./BLOCKCHAIN_PAYMENT_FLOW.md) - Chi tiết luồng thanh toán
+- [NFT_RECEIPT_USER_GUIDE.md](./NFT_RECEIPT_USER_GUIDE.md) - Hướng dẫn user sử dụng
+- [NFT_METAMASK_GUIDE.md](./NFT_METAMASK_GUIDE.md) - Hướng dẫn setup MetaMask
+- [BLOCKCHAIN_PAYMENT_TROUBLESHOOTING.md](./BLOCKCHAIN_PAYMENT_TROUBLESHOOTING.md) - Khắc phục sự cố
+
 ## 🔐 Biến Môi Trường
 
 ### Backend (`backend/.env`)
@@ -344,6 +465,18 @@ COOKIE_NAME=refresh_token
 PORT=4000
 NODE_ENV=development
 
+# Email (cho password reset - optional)
+SMTP_HOST=smtp.gmail.com
+SMTP_PORT=587
+SMTP_USER=your-email@gmail.com
+SMTP_PASS=your-app-password
+FROM_EMAIL=noreply@yourapp.com
+
+# Blockchain (optional - nếu dùng crypto payment)
+BLOCKCHAIN_RPC_URL=https://data-seed-prebsc-1-s1.binance.org:8545
+NFT_CONTRACT_ADDRESS=0x...
+PAYMENT_WALLET_ADDRESS=0x...
+
 # CORS (already configured in app.ts)
 # Supports: http://localhost:3000 (phone-app) và http://localhost:3001 (admin-dashboard)
 ```
@@ -353,6 +486,61 @@ NODE_ENV=development
 ```env
 # Backend API URL
 NEXT_PUBLIC_API_BASE_URL=http://localhost:4000/api
+
+# Blockchain (optional - nếu dùng crypto payment)
+NEXT_PUBLIC_BLOCKCHAIN_RPC_URL=https://data-seed-prebsc-1-s1.binance.org:8545
+NEXT_PUBLIC_NFT_CONTRACT_ADDRESS=0x...
+NEXT_PUBLIC_CHAIN_ID=97  # BSC Testnet = 97, Mainnet = 56
+```
+
+### Admin Dashboard (`admin-dashboard/.env.local`)
+
+```env
+# Backend API URL
+NEXT_PUBLIC_API_URL=http://localhost:4000/api
+```
+
+### Blockchain (`blockchain/.env`)
+
+```env
+# Deployer private key (DO NOT commit to git!)
+PRIVATE_KEY=your_private_key_without_0x
+
+# RPC URLs
+BSC_TESTNET_RPC=https://data-seed-prebsc-1-s1.binance.org:8545
+BSC_MAINNET_RPC=https://bsc-dataseed.binance.org
+
+# BSCScan API key (for contract verification)
+BSCSCAN_API_KEY=your_bscscan_api_key
+```
+
+**Lưu ý quan trọng**:
+
+- ⚠️ Backend chạy trên port **4000** (không phải 3001)
+- Phone App chạy trên port **3000**
+- Admin Dashboard chạy trên port **3001**
+- Blockchain node (local) chạy trên port **8545**
+- Refresh token được lưu trong HTTP-only cookie
+- Access token có thời hạn 15 phút, refresh token 30 ngày
+- **KHÔNG commit** private key vào git repository
+
+## 📚 API Documentation
+NODE_ENV=development
+
+# CORS (already configured in app.ts)
+# Supports: http://localhost:3000 (phone-app) và http://localhost:3001 (admin-dashboard)
+```
+
+### Phone App (`phone-app/.env.local`)
+
+```env
+# Backend API URL
+NEXT_PUBLIC_API_BASE_URL=http://localhost:4000/api
+
+# Blockchain (optional - nếu dùng crypto payment)
+NEXT_PUBLIC_BLOCKCHAIN_RPC_URL=https://data-seed-prebsc-1-s1.binance.org:8545
+NEXT_PUBLIC_NFT_CONTRACT_ADDRESS=0x...
+NEXT_PUBLIC_CHAIN_ID=97  # BSC Testnet = 97, Mainnet = 56
 ```
 
 ### Admin Dashboard (`admin-dashboard/.env.local`)
@@ -367,8 +555,10 @@ NEXT_PUBLIC_API_URL=http://localhost:4000/api
 - ⚠️ Backend chạy trên port **4000** (không phải 3001)
 - Phone App chạy trên port **3000**
 - Admin Dashboard chạy trên port **3001**
+- Blockchain node (local) chạy trên port **8545**
 - Refresh token được lưu trong HTTP-only cookie
 - Access token có thời hạn 15 phút, refresh token 30 ngày
+- **KHÔNG commit** private key vào git repository
 
 ## 📚 API Documentation
 
@@ -475,7 +665,9 @@ Chi tiết đầy đủ xem:
 - [API-RBAC.md](./backend/API-RBAC.md) - Authentication & Authorization
 - [API-CATEGORY.md](./backend/API-CATEGORY.md) - Category API
 - [API-ECOMMERCE.md](./backend/API-ECOMMERCE.md) - E-commerce APIs
+- [API-PASSWORD-RESET.md](./backend/API-PASSWORD-RESET.md) - Password reset flow
 - [ORDER_FLOW_GUIDE.md](./ORDER_FLOW_GUIDE.md) - Order flow documentation
+- [BLOCKCHAIN_PAYMENT_FLOW.md](./BLOCKCHAIN_PAYMENT_FLOW.md) - Blockchain payment integration
 
 ## 📝 Database Schema
 
